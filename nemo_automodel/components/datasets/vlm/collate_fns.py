@@ -2110,7 +2110,7 @@ def nemotron_omni_collate_fn(
     sample_pixel_values_videos: Dict[int, Any] = {}
     sample_sound_clips: Dict[int, Any] = {}
 
-    def _row_tensor(value: Any) -> torch.Tensor:
+    def _row_tensor(value: torch.Tensor | list[int] | list[list[int]]) -> torch.Tensor:
         """The single sequence as a 1-D long tensor, whether the processor returned it
         batched ([1, seq]) or flat ([seq])."""
         if isinstance(value, torch.Tensor):
@@ -2118,7 +2118,9 @@ def nemotron_omni_collate_fn(
         seq = value[0] if (len(value) and isinstance(value[0], (list, tuple))) else value
         return torch.as_tensor(seq, dtype=torch.long)
 
-    def _pixel_tensors(value: Any) -> Any:
+    def _pixel_tensors(
+        value: torch.Tensor | np.ndarray | list[torch.Tensor | np.ndarray],
+    ) -> torch.Tensor | list[torch.Tensor]:
         """Per-item pixel tensors without stacking, so one sample's images may differ in
         size; _flatten_pv below (and the model's extract_feature) accept a list."""
         if isinstance(value, torch.Tensor):
